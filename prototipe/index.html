@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basamo AI</title>
+<link rel="icon" href="img/06_goodbye.png">
+<style>
+@font-face { font-family:"Nunito Sans"; src:url(font/nunito-sans.woff2) format("woff2"); font-weight:400 800; }
+@font-face { font-family:"Icons"; src:url(font/icons.woff2) format("woff2"); font-display:block; }
+
+:root {
+  --primary:#0B7F79; --primary-dark:#08645F; --primary-deep:#06524E; --primary-soft:#E3F5F3;
+  --background:#F5F5F7; --surface:#FFFFFF; --neutral-button:#F2F2F7; --border:#E5E5EA;
+  --handle:#D1D1D6; --slate:#8E8E93; --text-secondary:#6E6E73; --text-primary:#1D1D1F;
+  --overlay:rgb(29 29 31 / 40%);
+  --warning-soft:#FFF5E5; --warning-text:#955800;
+  --danger:#D13438; --danger-dark:#A3262A; --danger-soft:#FDECEC;
+  --emotion-happy:#FFF6D6; --emotion-sad:#E6EFFB; --emotion-angry:#FDE7E4; --emotion-scared:#EEE8FB;
+}
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+body { min-height:100dvh; display:grid; place-items:center; overflow:hidden; background:var(--border);
+  font:400 14px/23px "Nunito Sans",sans-serif; color:var(--text-primary); }
+button, input { font:inherit; color:inherit; }
+button { border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:3px solid var(--primary-deep); outline-offset:3px; }
+h1:focus { outline:none; }
+img { display:block; }
+ul { list-style:none; padding:0; }
+.i { font:400 22px/1 "Icons"; font-feature-settings:"liga"; white-space:nowrap; flex:none; user-select:none; }
+.i.fill { font-variation-settings:"FILL" 1; }
+
+/* Bingkai ponsel */
+.phone { position:relative; width:390px; height:844px; overflow:hidden; background:var(--background);
+  border-radius:48px; box-shadow:0 0 0 12px var(--text-primary); display:flex; flex-direction:column; }
+.status { height:48px; padding:8px 28px 0; display:flex; align-items:center; justify-content:space-between;
+  font-weight:700; font-variant-numeric:tabular-nums; flex:none; }
+.status span:last-child { display:flex; gap:4px; }
+.status .i { font-size:18px; }
+#app { flex:1; min-height:0; display:flex; flex-direction:column; }
+
+/* Panel sutradara, di luar ponsel */
+.panel { position:fixed; left:32px; top:32px; width:220px; }
+.panel h2 { font-size:18px; line-height:24px; font-weight:800; }
+.panel p { color:var(--text-secondary); font-size:13px; line-height:18px; margin:4px 0 12px; }
+.panel button { display:block; width:100%; min-height:44px; padding:0 12px; text-align:left; font-weight:700; border-radius:12px; }
+.panel button:hover { background:var(--surface); }
+.panel p:last-child { margin-top:12px; }
+
+/* Tata letak layar */
+.scroll { flex:1; min-height:0; overflow-y:auto; padding:0 20px 24px; scrollbar-width:none; }
+.col { display:flex; flex-direction:column; }
+.center { align-items:center; justify-content:center; text-align:center; }
+.foot { flex:none; padding:12px 20px 28px; text-align:center; }
+.large { font-size:30px; line-height:36px; font-weight:800; letter-spacing:-.8px; text-wrap:balance; }
+.hero-t { text-wrap:balance; font-size:22px; line-height:28px; font-weight:800; letter-spacing:-.5px; }
+.sect { font-size:20px; line-height:26px; font-weight:800; letter-spacing:-.4px; margin:24px 0 10px; }
+.child { font-size:18px; line-height:26px; font-weight:600; }
+.cap { font-size:13px; line-height:18px; color:var(--text-secondary); }
+.card { background:var(--surface); border-radius:20px; padding:16px; }
+.card + .card { margin-top:12px; }
+
+.btn { --edge:4px; height:54px; width:100%; border-radius:14px; margin-bottom:var(--edge);
+  background:var(--primary); color:var(--surface); font:800 14px/20px "Nunito Sans",sans-serif; letter-spacing:.28px;
+  box-shadow:0 var(--edge) 0 var(--primary-dark); display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform 80ms ease-out, box-shadow 80ms ease-out; }
+.btn.kid { --edge:5px; height:64px; border-radius:20px; font-size:18px; line-height:24px; }
+.btn.danger { background:var(--danger); box-shadow:0 var(--edge) 0 var(--danger-dark); }
+.btn:active { transform:translateY(var(--edge)); box-shadow:none; }
+.btn:disabled { background:var(--border); color:var(--slate); box-shadow:0 var(--edge) 0 var(--handle); transform:none; cursor:default; }
+.btn:focus-visible { outline-offset:6px; }
+.txt { min-height:44px; padding:0 16px; margin-top:4px; font-weight:700; color:var(--text-secondary); }
+.kid-txt { min-height:56px; font-size:16px; }
+.small { position:relative; height:32px; padding:0 16px; border-radius:12px; margin-bottom:3px; background:var(--primary);
+  color:var(--surface); font-weight:800; font-size:13px; line-height:18px; box-shadow:0 3px 0 var(--primary-dark); transition:transform 80ms ease-out, box-shadow 80ms ease-out; }
+.small::after { content:""; position:absolute; inset:-6px 0; }
+.small:active { transform:translateY(3px); box-shadow:none; }
+.round { width:44px; height:44px; border-radius:50%; background:var(--surface); display:grid; place-items:center; flex:none; }
+.round.kid { width:56px; height:56px; }
+.pill { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:99px; background:var(--neutral-button);
+  color:var(--text-secondary); font-size:11px; line-height:14px; font-weight:700; letter-spacing:.22px; }
+.pill.kid { font-size:14px; line-height:18px; padding:8px 14px; background:var(--surface); color:var(--text-primary); font-variant-numeric:tabular-nums; }
+.pill.ok { background:var(--primary-soft); color:var(--primary-deep); }
+.pill.white { background:var(--surface); color:var(--primary-deep); }
+.pill.warn { background:var(--warning-soft); color:var(--warning-text); }
+.top { flex:none; display:flex; align-items:center; justify-content:space-between; padding:4px 20px; }
+.top h1 { font-size:17px; line-height:24px; font-weight:700; }
+.top .gap { width:44px; }
+
+/* Mode anak */
+.stage { background:var(--primary-soft); border-radius:24px; height:300px; display:grid; place-items:center; margin:12px 0 28px; }
+.emos { display:grid; grid-template-columns:1fr 1fr; gap:16px 12px; margin-top:24px; }
+.emo { position:relative; padding:16px 8px 14px; border-radius:24px; box-shadow:0 4px 0 var(--border);
+  display:flex; flex-direction:column; align-items:center; gap:8px; font-size:18px; line-height:24px; font-weight:800;
+  transition:transform 80ms ease-out, box-shadow 80ms ease-out; }
+.emo:active { transform:translateY(4px); box-shadow:none; }
+.emo[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--primary), 0 4px 0 var(--primary-dark); }
+.emo .i { position:absolute; left:12px; top:12px; width:28px; height:28px; border-radius:50%; background:var(--primary); color:var(--surface); display:none; place-items:center; font-size:20px; }
+.emo[aria-pressed=true] .i { display:grid; }
+.happy { background:var(--emotion-happy); } .sad { background:var(--emotion-sad); }
+.angry { background:var(--emotion-angry); } .scared { background:var(--emotion-scared); }
+
+.phone { transition:background 200ms ease-out; } .phone[data-view=obrolan] { background:var(--primary-soft); }
+.scene { flex:1; min-height:0; overflow-y:auto; padding:8px 20px 0; display:flex; flex-direction:column; align-items:center; scrollbar-width:none; }
+.speech { position:relative; margin:auto 0 18px; max-width:100%; padding:16px 20px; border-radius:20px; background:var(--surface); font-size:20px; line-height:28px; font-weight:700; text-align:center; text-wrap:balance; animation:in 200ms ease-out; }
+.speech::after { content:""; position:absolute; left:50%; bottom:-9px; width:20px; height:20px; margin-left:-10px; border-radius:4px; background:inherit; transform:rotate(45deg); }
+.speech .replay { margin:0 auto -14px; }
+.speech.off { visibility:hidden; }
+.word { animation:word 160ms ease-out backwards; }
+@keyframes word { from { opacity:0; } }
+#rangki { flex:none; transform-origin:50% 90%; transition:transform 200ms ease-out; }
+#rangki.listen { transform:rotate(-4deg) scale(1.05); }
+#rangki.talk { animation:talk 320ms ease-in-out; }
+@keyframes talk { 50% { transform:translateY(-5px) scale(.98,1.03); } }
+.mine-slot { flex:none; width:100%; height:92px; display:flex; align-items:center; justify-content:flex-end; }
+.mine { max-width:85%; padding:12px 16px; border-radius:20px 20px 6px 20px; background:var(--primary-deep); color:var(--surface); animation:in 200ms ease-out; overflow-wrap:anywhere; }
+.mine span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.log { max-height:420px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; text-align:left; margin:16px 0; }
+.bub { max-width:80%; padding:16px; border-radius:20px; overflow-wrap:anywhere; animation:in 200ms ease-out; }
+.bub.r { align-self:flex-start; background:var(--primary-soft); border-bottom-left-radius:6px; }
+.bub.a { align-self:flex-end; background:var(--neutral-button); border-bottom-right-radius:6px; }
+.replay { display:none; align-items:center; gap:6px; min-height:56px; margin:4px 0 -14px; padding:0; font-size:14px; line-height:20px; font-weight:800; color:var(--primary-deep); }
+.voice .replay { display:flex; }
+@keyframes in { from { opacity:0; transform:translateY(8px); } }
+.mic-row { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; justify-items:center; }
+.mic { --ring:0px; width:88px; height:88px; border-radius:50%; background:var(--primary); color:var(--surface); display:grid; place-items:center; margin:12px 0 5px;
+  box-shadow:0 5px 0 var(--primary-dark); transition:transform 80ms ease-out, box-shadow 120ms ease-out; }
+.mic .i { font-size:36px; }
+.mic:active { transform:translateY(5px); box-shadow:none; }
+.mic.rec { box-shadow:0 5px 0 var(--primary-dark), 0 0 0 var(--ring) var(--surface); }
+.mic:disabled { background:var(--border); color:var(--text-secondary); box-shadow:0 5px 0 var(--handle); transform:none; }
+.mic-label { font-size:16px; line-height:24px; font-weight:700; margin-top:10px; }
+.say { display:flex; gap:8px; align-items:center; }
+.say input { flex:1; min-width:0; height:56px; padding:0 16px; border:0; border-radius:14px; background:var(--surface); font-size:16px; }
+.say .send { background:var(--primary); color:var(--surface); }
+
+/* Mode orang tua */
+.hero { display:flex; align-items:center; gap:12px; padding:20px; border-radius:24px; background:var(--primary-soft); margin-top:16px; }
+.hero > div { flex:1; } .hero .pill { margin-top:12px; }
+.mood { display:flex; align-items:center; gap:14px; min-height:80px; }
+.mood h3 { font-size:18px; line-height:24px; }
+.week { display:grid; grid-template-columns:repeat(7,1fr); margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.day { width:100%; min-height:64px; padding:0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; line-height:16px; color:var(--text-secondary); }
+.day i { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-style:normal; background:var(--neutral-button); }
+.day .happy { background:var(--emotion-happy); } .day .sad { background:var(--emotion-sad); }
+.day .angry { background:var(--emotion-angry); } .day .scared { background:var(--emotion-scared); }
+.day[aria-pressed=true] { color:var(--primary-deep); font-weight:800; } .day[aria-pressed=true] i { box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.day svg { width:24px; height:24px; fill:none; stroke:var(--text-primary); stroke-width:2; stroke-linecap:round; }
+.topics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.topic { min-width:0; background:var(--surface); border-radius:20px; padding:14px 10px; }
+.topic .i { color:var(--primary-deep); display:block; margin-bottom:10px; }
+.topic h3 { font-size:13px; line-height:18px; letter-spacing:-.3px; }
+.topic.first { grid-column:1/-1; display:flex; align-items:center; gap:14px; padding:12px; }
+.topic.first h3 { font-size:18px; line-height:24px; } .topic.first .i { margin:0; }
+.line { display:flex; gap:12px; align-items:flex-start; }
+.line .i { color:var(--primary-deep); }
+.card.warn { background:var(--warning-soft); } .card.warn .i, .card.warn h3 { color:var(--warning-text); }
+h3 { font-size:14px; line-height:22px; font-weight:800; }
+.note { margin-top:20px; text-align:center; }
+.nav { flex:none; display:grid; grid-template-columns:repeat(3,1fr); padding:6px 0 20px; background:var(--surface); border-top:1px solid var(--border); }
+.nav button { min-height:56px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; line-height:16px; font-weight:700; color:var(--text-secondary); }
+.nav .i { width:56px; height:30px; border-radius:99px; display:grid; place-items:center; }
+.nav [aria-current] { color:var(--primary-deep); } .nav [aria-current] .i { background:var(--primary-soft); font-variation-settings:"FILL" 1; }
+.search { display:flex; align-items:center; gap:8px; height:48px; padding:0 14px; margin:16px 0 12px; border-radius:14px; background:var(--surface); color:var(--text-secondary); }
+.search:focus-within { box-shadow:inset 0 0 0 1.5px var(--primary); }
+.search input { flex:1; min-width:0; height:100%; border:0; background:none; outline:0; font-size:16px; color:var(--text-primary); }
+.search input::placeholder { color:var(--text-secondary); opacity:1; }
+.chips { display:flex; gap:8px; overflow-x:auto; margin:0 -20px 10px; padding:3px 20px 6px; scrollbar-width:none; }
+.chip { position:relative; flex:none; height:38px; padding:0 16px; border-radius:99px; background:var(--surface); font-size:13px; font-weight:700; box-shadow:0 2px 0 var(--border); transition:background 160ms ease-out; }
+.chip::after { content:""; position:absolute; inset:-3px 0; }
+.chip[aria-pressed=true] { background:var(--primary); color:var(--surface); box-shadow:0 2px 0 var(--primary-dark); }
+.svc { display:flex; gap:14px; padding:12px; }
+.svc > div { flex:1; min-width:0; }
+.tile { width:56px; height:56px; border-radius:14px; background:var(--primary-soft); color:var(--primary-deep); display:grid; place-items:center; flex:none; }
+.tile .i { font-size:28px; }
+.svc h3 { font-size:16px; } .svc-b { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+.group { background:var(--surface); border-radius:16px; padding-left:16px; }
+.group > * { width:100%; min-height:52px; padding:0 16px 0 0; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; font-size:16px; }
+.group > * + * { border-top:1px solid var(--border); }
+.group span:last-child { color:var(--text-secondary); } .group span.red:last-child { color:var(--danger-dark); }
+.gt { font-size:15px; line-height:20px; font-weight:800; margin:24px 0 8px; }
+.dots { display:flex; gap:20px; justify-content:center; margin:28px 0 12px; }
+.dots i { width:16px; height:16px; border-radius:50%; background:var(--handle); } .dots i.on { background:var(--primary); }
+.err { min-height:20px; font-size:13px; line-height:20px; color:var(--danger-dark); font-weight:700; }
+.keys { display:grid; grid-template-columns:repeat(3,64px); gap:14px 28px; justify-content:center; margin-top:16px; }
+.keys button { width:64px; height:64px; border-radius:50%; background:var(--surface); font-size:22px; font-weight:800; display:grid; place-items:center; box-shadow:0 3px 0 var(--border); }
+.keys button:active { transform:translateY(3px); box-shadow:none; }
+.steps { padding:0; counter-reset:s; }
+.steps li { display:flex; gap:12px; margin-top:8px; }
+.steps li::before { counter-increment:s; content:counter(s); flex:none; width:24px; height:24px; border-radius:50%; background:var(--primary-soft); color:var(--primary-deep); font-weight:800; font-size:13px; text-align:center; }
+
+/* Sheet dan notifikasi */
+.shade { position:absolute; inset:0; background:var(--overlay); z-index:2; }
+dialog { position:absolute; inset:auto 0 0; z-index:3; width:100%; max-width:480px; margin:0 auto; border:0; padding:12px 20px 28px; border-radius:28px 28px 0 0; background:var(--surface); color:inherit; text-align:center; animation:in 180ms ease-out; }
+dialog::before { content:""; display:block; width:36px; height:5px; border-radius:99px; background:var(--handle); margin:0 auto 20px; }
+dialog p { margin:8px 0 24px; }
+.disc { width:120px; height:120px; border-radius:50%; background:var(--danger-soft); display:grid; place-items:center; margin:0 auto 16px; }
+.toast { position:absolute; z-index:4; top:52px; left:20px; right:20px; min-height:52px; padding:4px 4px 4px 16px; border-radius:18px; background:var(--primary); color:var(--surface); font-weight:700; display:flex; align-items:center; gap:10px; animation:in 180ms ease-out; }
+.toast span:nth-child(2) { flex:1; } .toast button { width:44px; height:44px; display:grid; place-items:center; }
+
+@media (max-width:760px) { .panel { display:none; } }
+@media (max-width:480px) {
+  body { display:block; } .status { display:none; }
+  .phone { width:100%; height:100dvh; border-radius:0; box-shadow:none; padding-top:env(safe-area-inset-top); }
+}
+@media (max-height:760px) and (max-width:480px) {
+  .stage { height:220px; margin-bottom:16px; } .stage img { width:160px; height:160px; }
+  #rangki { width:140px; height:140px; } .speech { padding:12px 16px; font-size:18px; line-height:24px; } .mine-slot { height:80px; } .log { max-height:300px; } .emo { padding:8px; } .emo img { width:80px; height:80px; }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<aside class="panel" id="panel">
+  <h2>Basamo AI</h2>
+  <p>Prototipe dengan data contoh dan percakapan simulasi.</p>
+  <nav id="scenes" aria-label="Lompat ke layar"></nav>
+  <p>PIN demo: 1234<br>Tekan H untuk menyembunyikan panel ini.</p>
+</aside>
+
+<main class="phone" id="phone">
+  <div class="status" aria-hidden="true"><span>9.41</span><span><span class="i fill">signal_cellular_alt</span><span class="i">wifi</span><span class="i fill">battery_full</span></span></div>
+  <div id="app"></div>
+  <div class="shade" id="shade" hidden></div>
+  <dialog id="sheet" aria-labelledby="sheet-t"></dialog>
+  <div class="toast" id="toast" role="status" hidden><span class="i" aria-hidden="true">check</span><span></span><button data-do="untoast" aria-label="Tutup"><span class="i" aria-hidden="true">close</span></button></div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const icon = (n, c = '') => `<span class="i ${c}" aria-hidden="true">${n}</span>`;
+const pic = (f, s, c = '') => `<img class="${c}" src="img/${f}.png" width="${s}" height="${s}" alt="">`;
+
+/* ---------- Data contoh ---------- */
+const EMO = {
+  happy:  { name:'Senang', img:'01_happy',  talk:'01_happy' },
+  sad:    { name:'Sedih',  img:'02_sad',    talk:'05_listening' },
+  angry:  { name:'Marah',  img:'03_angry',  talk:'05_listening' },
+  scared: { name:'Takut',  img:'04_scared', talk:'05_listening' },
+};
+// Selang-seling: Rangki, anak, Rangki, anak, ...
+const SCRIPT = {
+  happy: ['Wah, kamu sedang senang! Ada cerita apa hari ini?',
+    'Aku menang lomba menggambar di sekolah!',
+    'Hebat, kamu sudah berusaha. Kamu menggambar apa?',
+    'Aku gambar rumah gadang dan sawah.',
+    'Pasti seru membuatnya. Siapa yang ingin kamu ajak melihat gambarnya?',
+    'Ayah sama Ibu!',
+    'Ide bagus. Tunjukkan gambarmu ke Ayah dan Ibu, ya.'],
+  sad: ['Kamu sedang sedih, ya? Yuk, cerita ke Rangki.',
+    'Tadi aku diejek waktu membaca di depan kelas.',
+    'Diejek memang bisa bikin sedih. Waktu itu, apa yang kamu rasakan?',
+    'Aku malu, terus pengin pulang.',
+    'Wajar kalau kamu merasa malu. Siapa orang dewasa yang bisa kamu ajak cerita?',
+    'Mungkin Ibu.',
+    'Ide bagus. Coba ceritakan ke Ibu nanti, ya.'],
+  angry: ['Kamu sedang marah, ya? Ada kejadian apa?',
+    'Mainanku dipinjam teman, terus dirusak.',
+    'Wajar kalau kamu marah. Sekarang badanmu rasanya bagaimana?',
+    'Panas, pengin teriak.',
+    'Yuk, tarik napas pelan-pelan bersama. Siapa yang bisa membantu kamu bicara dengan temanmu?',
+    'Bu guru bisa.',
+    'Ide bagus. Coba ceritakan ke Bu Guru dan orang tuamu, ya.'],
+  scared: ['Kamu sedang takut, ya? Apa yang bikin kamu takut?',
+    'Besok aku harus maju di depan kelas.',
+    'Banyak orang juga takut saat mau maju. Bagian mana yang paling bikin takut?',
+    'Takut salah, terus ditertawakan.',
+    'Terima kasih sudah cerita. Siapa yang bisa menemani kamu latihan?',
+    'Ayah, kalau sudah pulang kerja.',
+    'Ide bagus. Ajak Ayah latihan bersama, ya.'],
+};
+const SERVICES = [
+  { id:'puskesmas', name:'Puskesmas', icon:'local_hospital', kind:'Kesehatan', use:'Periksa kesehatan dan tumbuh kembang anak',
+    who:'Semua anak dan keluarga.', where:'Puskesmas di kecamatan tempat tinggal Anda.',
+    prep:['Kartu Keluarga atau identitas anak','Kartu BPJS Kesehatan, bila ada','Buku KIA, bila ada'] },
+  { id:'puspaga', name:'PUSPAGA', icon:'family_restroom', kind:'Keluarga', use:'Konseling pengasuhan untuk orang tua dan anak',
+    who:'Orang tua, anak, dan keluarga. Syarat bisa berbeda di tiap daerah.', where:'Tanyakan lokasi terdekat ke Dinas PPPA kota atau kabupaten Anda.',
+    prep:['Identitas orang tua','Catatan singkat hal yang ingin dibicarakan','Waktu luang untuk membuat janji'] },
+  { id:'sekolah', name:'Guru BK atau wali kelas', icon:'school', kind:'Sekolah', use:'Bicarakan pertemanan dan suasana belajar',
+    who:'Orang tua atau wali murid.', where:'Sekolah anak Anda.',
+    prep:['Buat janji dengan wali kelas','Ceritakan perubahan yang Anda lihat','Tanyakan suasana di kelas'] },
+  { id:'sapa', name:'SAPA 129', icon:'call', kind:'Perlindungan', use:'Lapor kekerasan pada anak dan perempuan',
+    who:'Siapa saja yang mengalami, melihat, atau mengetahui kekerasan.', where:'Telepon 129 atau WhatsApp 08111‑129‑129.',
+    prep:['Ceritakan apa yang terjadi','Sebutkan lokasi kejadian','Pastikan anak berada di tempat aman'] },
+];
+const WEEK = ['happy','happy',null,'happy','scared','sad'];   // enam hari sebelum hari ini
+
+// Urut dari yang paling sering
+const TOPICS = [['school','Sekolah',4,'Membaca di depan kelas dan lomba gambar'],['group','Teman',3],['palette','Menggambar',2],['family_restroom','Keluarga',2]];
+const FACE = {
+  happy:  '<path d="M8 9v1M16 9v1M7 14q5 5 10 0"/>',
+  sad:    '<path d="M8 9v1M16 9v1M8 17q4-4 8 0"/>',
+  angry:  '<path d="M6 7l4 2M18 7l-4 2M8.500 11.500v.5M15.500 11.500v.5M9 17h6"/>',
+  scared: '<path d="M7 7l2-1M17 7l-2-1M8 10v1M16 10v1"/><circle cx="12" cy="16" r="2"/>',
+};
+
+const S = { emo:null, turn:0, mic:'ready', typing:false, log:[], done:false, parent:false, deleted:false, pin:'', q:'', kind:'Semua' };
+let timer, ringTimer, toastTimer, opener;
+
+/* ---------- Suara ---------- */
+let voice, said;
+const synth = window.speechSynthesis;
+function loadVoice() {
+  voice = synth.getVoices().find(v => /^(id|in)\b/i.test(v.lang));
+  document.body.classList.toggle('voice', !!voice);
+}
+if (synth) { loadVoice(); synth.addEventListener?.('voiceschanged', loadVoice); }
+function speak(text) {
+  const r = $('#rangki'), beats = text.split(' ').length;
+  if (r) { r.classList.remove('talk'); void r.offsetWidth; r.style.animationIterationCount = voice ? beats * 2 : beats; r.classList.add('talk'); }
+  if (!voice) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  Object.assign(u, { voice, lang:voice.lang, pitch:1.35, rate:.95 });
+  u.onend = () => { if (u === said) r?.classList.remove('talk'); };
+  said = u;
+  synth.speak(u);
+}
+
+/* ---------- Layar ---------- */
+const tabs = on => `<nav class="nav" aria-label="Menu orang tua">${[['laporan','bar_chart','Laporan'],['layanan','favorite','Layanan'],['pengaturan','settings','Pengaturan']]
+  .map(([id, i, t]) => `<button data-go="${id}" ${id === on ? 'aria-current="page"' : ''}>${icon(i)}${t}</button>`).join('')}</nav>`;
+const back = (to, title) => `<header class="top"><button class="round" data-go="${to}" aria-label="Kembali">${icon('arrow_back')}</button><h1 tabindex="-1">${title}</h1><span class="gap"></span></header>`;
+const INTRO = 'Aku robot, bukan manusia. Cerita penting akan disampaikan ke orang tuamu, ya.';
+
+const VIEWS = {
+  buka: () => S.done ? `
+    <div class="scroll col center">${pic('06_goodbye', 200)}
+      <h1 class="large" tabindex="-1" style="margin-top:20px">Sesi hari ini sudah selesai.</h1>
+      <p class="child" style="margin-top:8px">Sampai jumpa. Selamat bermain!</p></div>
+    <div class="foot"><button class="txt kid-txt" data-go="pin">Untuk orang tua</button></div>` : `
+    <div class="scroll"><div class="stage">${pic('06_goodbye', 220)}</div>
+      <h1 class="large" tabindex="-1">Hai, aku Rangki!</h1>
+      <p class="child" style="margin-top:8px">${INTRO}</p>
+      <button class="replay" data-say="Hai, aku Rangki! ${INTRO}">${icon('volume_up')}Dengarkan</button></div>
+    <div class="foot"><button class="btn kid" data-go="emosi">Mulai cerita</button>
+      <button class="txt kid-txt" data-go="pin">Untuk orang tua</button></div>`,
+
+  emosi: () => `
+    <header class="top"><button class="round kid" data-go="buka" aria-label="Kembali">${icon('arrow_back')}</button></header>
+    <div class="scroll"><h1 class="large" tabindex="-1" style="margin-top:8px">Bagaimana perasaanmu hari ini?</h1>
+      <div class="emos">${Object.entries(EMO).map(([k, e]) => `<button class="emo ${k}" data-emo="${k}" aria-pressed="${S.emo === k}">${pic(e.img, 112)}${e.name}${icon('check')}</button>`).join('')}</div></div>
+    <div class="foot"><button class="btn kid" id="next" data-go="obrolan" ${S.emo ? '' : 'disabled'}>Lanjut</button></div>`,
+
+  obrolan: () => `
+    <header class="top"><button class="round kid" data-go="pamit" aria-label="Selesai bercerita">${icon('close')}</button>
+      <h1 class="cap" tabindex="-1" style="font-size:16px;color:inherit">Rangki</h1><span class="pill kid" id="left"></span></header>
+    <div class="scene"><div id="speech" aria-live="polite" style="display:contents"></div>
+      <img id="rangki" src="img/${EMO[S.emo].talk}.png" width="250" height="250" alt="">
+      <div class="mine-slot" id="mine"></div></div>
+    <div class="foot" id="controls"></div>`,
+
+  pamit: () => `
+    <div class="scroll col center">${pic('06_goodbye', 220)}
+      <h1 class="large" tabindex="-1" style="margin-top:24px">Ceritakan ke Ayah atau Ibu, yuk.</h1>
+      <p class="child" style="margin-top:12px">Terima kasih sudah cerita hari ini.</p></div>
+    <div class="foot"><button class="btn kid" data-do="finish">Selesai</button></div>`,
+
+  bantuan: () => `
+    <header class="top" style="justify-content:center;min-height:56px"><span class="pill kid">Simulasi</span></header>
+    <div class="scroll col center">${pic('05_listening', 200)}
+      <h1 class="large" tabindex="-1" style="margin-top:20px">Terima kasih sudah cerita.</h1>
+      <p class="child" style="margin-top:12px">Ini bukan salahmu. Yuk, segera cari orang dewasa yang kamu percaya.</p>
+      <button class="replay" data-say="Terima kasih sudah cerita. Ini bukan salahmu. Yuk, segera cari orang dewasa yang kamu percaya.">${icon('volume_up')}Dengarkan</button></div>
+    <div class="foot"><button class="btn kid" data-do="sapa">${icon('call', 'fill')}Hubungi SAPA 129</button>
+      <button class="txt kid-txt" data-do="finish">Aku sudah bersama orang dewasa</button></div>`,
+
+  pin: () => `${back('buka', 'Mode orang tua')}
+    <div class="scroll col center"><h2 class="hero-t">Masukkan PIN</h2>
+      <p class="cap" style="margin-top:4px">Laporan hanya untuk orang tua atau wali.</p>
+      <div class="dots" id="dots" role="img" aria-label="0 dari 4 angka terisi"><i></i><i></i><i></i><i></i></div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-key="${n}">${n}</button>`).join('')}<span></span><button data-key="0">0</button><button data-key="del" aria-label="Hapus angka">${icon('backspace')}</button></div></div>`,
+
+  laporan: () => {
+    if (S.deleted) return `<div class="scroll col"><h1 class="large" tabindex="-1" style="margin-top:12px">Laporan</h1>
+      <div class="col center" style="flex:1">${pic('05_listening', 112)}<h2 style="font-size:18px;line-height:24px;margin-top:12px">Belum ada ringkasan</h2>
+      <p class="cap" style="margin-top:4px">Ringkasan muncul setelah anak selesai bercerita.</p></div></div>${tabs('laporan')}`;
+    const now = new Date(), week = weekData();
+    const days = week.map((e, n) => {
+      const d = dayOf(n), full = d.toLocaleDateString('id-ID', { weekday:'long' });
+      return `<li><button class="day" data-day="${n}" aria-pressed="false" aria-label="${full}: ${e ? EMO[e].name : 'tidak ada sesi'}">${d.toLocaleDateString('id-ID', { weekday:'short' })}<i class="${e || ''}">${e ? `<svg viewBox="0 0 24 24" aria-hidden="true">${FACE[e]}</svg>` : '-'}</i></button></li>`;
+    }).join('');
+    const start = new Date(now); start.setDate(now.getDate() - 6);
+    const f = d => d.toLocaleDateString('id-ID', { day:'numeric', month:'long' });
+    return `<div class="scroll"><h1 class="large" tabindex="-1" style="margin-top:12px">Laporan Alya</h1><p class="cap">${f(start)} sampai ${f(now)}</p>
+      <section class="hero"><div><h2 class="hero-t" style="font-size:20px;line-height:26px">Alya banyak bercerita soal sekolah minggu ini.</h2><span class="pill white">${icon('chat_bubble')} ${S.done ? 6 : 5} sesi minggu ini</span></div>${pic('01_happy', 92)}</section>
+      <h2 class="sect">Perasaan minggu ini</h2><div class="card"><div class="mood" id="mood" aria-live="polite">${mood()}</div><ul class="week">${days}</ul></div>
+      <h2 class="sect">Topik yang sering muncul</h2><div class="topics">${TOPICS.map(([i, t, n, about], k) => k ? `<div class="topic">${icon(i)}<h3>${t}</h3><p class="cap">${n} sesi</p></div>`
+        : `<div class="topic first"><span class="tile">${icon(i)}</span><div><h3>${t}</h3><p class="cap">${about}</p></div><span class="pill ok" style="margin-left:auto;flex:none">${n} sesi</span></div>`).join('')}</div>
+      <h2 class="sect">Dari cerita Alya</h2>
+      <div class="card line">${icon('favorite')}<div><h3>Hal baik</h3><p>Alya bangga dengan gambar rumah gadang buatannya.</p></div></div>
+      <div class="card warn line">${icon('info')}<div><h3>Perlu diperhatikan</h3><p>Alya bercerita soal diejek saat membaca di depan kelas.</p></div></div>
+      <h2 class="sect">Coba di rumah</h2>
+      <div class="card line">${icon('chat_bubble')}<div><h3>Pertanyaan pembuka</h3><p>“Bagian mana dari hari ini yang paling ingin kamu ceritakan?”</p></div></div>
+      <div class="card line">${icon('directions_walk')}<div><h3>Kegiatan tanpa layar</h3><p>Bergantian membaca cerita selama 10 menit sebelum tidur.</p></div></div>
+      <h2 class="sect">Layanan terkait</h2>${svc(SERVICES[2])}
+      <p class="cap note">Ini rangkuman, bukan diagnosis.</p></div>${tabs('laporan')}`;
+  },
+
+  layanan: id => {
+    const s = SERVICES.find(x => x.id === id);
+    if (s) return `${back('layanan', s.name)}<div class="scroll"><section class="hero"><div><h2 class="hero-t">${s.use}</h2><span class="pill white">${s.kind}</span></div><span class="tile" style="background:var(--surface)">${icon(s.icon)}</span></section>
+      <h2 class="sect">Cara mengakses</h2>
+      <div class="card line">${icon('description')}<div><h3>Siapa yang bisa memakai</h3><p>${s.who}</p></div></div>
+      <div class="card line">${icon('location_on')}<div><h3>${s.id === 'sapa' ? 'Kontak' : 'Lokasi'}</h3><p>${s.where}</p></div></div>
+      <div class="card line">${icon('checklist')}<div><h3>Yang perlu disiapkan</h3><ol class="steps">${s.prep.map(p => `<li>${p}</li>`).join('')}</ol></div></div></div>`;
+    return `<div class="scroll"><h1 class="large" tabindex="-1" style="margin-top:12px">Layanan</h1><p class="cap">Bantuan untuk anak dan keluarga</p>
+      <label class="search">${icon('search')}<input id="q" type="search" placeholder="Cari layanan" aria-label="Cari layanan" value=""></label>
+      <div class="chips">${['Semua', ...SERVICES.map(x => x.kind)].map(k => `<button class="chip" data-kind="${k}" aria-pressed="${S.kind === k}">${k}</button>`).join('')}</div>
+      <div id="list" aria-live="polite"></div></div>${tabs('layanan')}`;
+  },
+
+  pengaturan: () => `<div class="scroll"><h1 class="large" tabindex="-1" style="margin-top:12px">Pengaturan</h1>
+    <h2 class="gt">Profil anak</h2><div class="group"><div><span>Nama panggilan</span><span>Alya</span></div><div><span>Usia</span><span>8 tahun</span></div></div>
+    <h2 class="gt">Batas pemakaian</h2><div class="group"><div><span>Lama sesi</span><span>10 menit</span></div><div><span>Sesi per hari</span><span>1</span></div></div>
+    <h2 class="gt">Data anak</h2><div class="group"><div><span>Rekaman suara</span><span>Tidak disimpan</span></div><button data-do="ask-delete" ${S.deleted ? 'disabled' : ''}><span class="${S.deleted ? '' : 'red'}">${S.deleted ? 'Semua ringkasan sudah dihapus' : 'Hapus semua ringkasan'}</span></button></div>
+    <button class="txt" style="width:100%;margin-top:20px" data-go="buka">Keluar dari mode orang tua</button></div>${tabs('pengaturan')}`,
+};
+
+const weekData = () => [...WEEK, S.done ? S.emo : null];
+const dayOf = n => { const d = new Date(); d.setDate(d.getDate() - 6 + n); return d; };
+// Tanpa hari: perasaan yang paling sering. Dengan hari: perasaan hari itu.
+function mood(n) {
+  const week = weekData(), all = week.filter(Boolean), count = e => all.filter(x => x === e).length;
+  const top = Object.keys(EMO).reduce((a, b) => count(b) > count(a) ? b : a);
+  const e = n === undefined ? top : week[n];
+  const day = n === undefined ? '' : n === 6 ? 'Hari ini' : dayOf(n).toLocaleDateString('id-ID', { weekday:'long' });
+  if (!e) return `<div><h3>${day} tidak ada sesi</h3><p class="cap">Tidak apa-apa bila anak tidak bercerita setiap hari.</p></div>`;
+  return `${pic(EMO[e].img, 80)}<div><h3>${day ? `${day}: ${EMO[e].name.toLowerCase()}` : `Paling sering ${EMO[e].name.toLowerCase()}`}</h3><p class="cap">${day ? 'Perasaan yang dipilih Alya' : `${count(e)} dari ${all.length} sesi. Ketuk hari untuk melihat.`}</p></div>`;
+}
+function svc(s) {
+  return `<article class="card svc"><span class="tile">${icon(s.icon)}</span><div><h3>${s.name}</h3><p class="cap">${s.use}</p>
+    <div class="svc-b"><span class="pill ok">${s.kind}</span><button class="small" data-go="layanan/${s.id}" aria-label="Lihat cara mengakses ${s.name}">Lihat cara</button></div></div></article>`;
+}
+function drawList() {
+  const q = S.q.trim().toLowerCase();
+  const hit = SERVICES.filter(s => (S.kind === 'Semua' || s.kind === S.kind) && (s.name + s.use + s.kind).toLowerCase().includes(q));
+  $('#list').innerHTML = hit.map(svc).join('') ||
+    `<div class="col center" style="padding-top:32px">${pic('05_listening', 112)}<h2 style="font-size:18px;line-height:24px;margin-top:12px">Layanan tidak ditemukan</h2><p class="cap" style="margin-top:4px">Coba kata lain atau pilih “Semua”.</p></div>`;
+}
+
+/* ---------- Obrolan simulasi ---------- */
+function bubble(who, text) {
+  const b = document.createElement('div');
+  b.className = `bub child ${who}`;
+  b.append(text);
+  if (who === 'r') b.insertAdjacentHTML('beforeend', `<button class="replay" data-say="${text}">${icon('volume_up')}Dengarkan</button>`);
+  return b;
+}
+// Rangki bicara: satu balon, kata muncul bertahap. Teksnya selalu dari SCRIPT, bukan dari pengguna.
+function tell(text) {
+  S.log.push(['r', text]);
+  $('#mine').replaceChildren();
+  $('#speech').innerHTML = `<div class="speech"><p>${text.split(' ').map((w, n) => `<span class="word" style="animation-delay:${n * 90}ms">${w}</span>`).join(' ')}</p><button class="replay" data-say="${text}">${icon('volume_up')}Dengarkan</button></div>`;
+  speak(text);
+}
+function pose() {
+  const last = !SCRIPT[S.emo][S.turn * 2 + 1], r = $('#rangki');
+  r.src = `img/${S.mic !== 'ready' ? '05_listening' : last ? '06_goodbye' : EMO[S.emo].talk}.png`;
+  r.classList.toggle('listen', S.mic !== 'ready');
+  if (S.mic !== 'ready') r.classList.remove('talk');
+}
+function controls() {
+  const line = SCRIPT[S.emo][S.turn * 2 + 1];
+  $('#left').textContent = `Sisa ${10 - S.turn * 2} menit`;
+  clearInterval(ringTimer); pose();
+  if (!line) { $('#controls').innerHTML = `<button class="btn kid" data-go="pamit">Selesai cerita</button><button class="txt kid-txt" data-do="log">Lihat obrolan</button>`; return; }
+  if (S.typing && S.mic === 'ready') {
+    $('#controls').innerHTML = `<form class="say" id="say"><button type="button" class="round kid" data-do="type" aria-label="Pakai suara">${icon('mic')}</button><input aria-label="Tulis ceritamu" autocomplete="off" maxlength="200" required><button class="round kid send" aria-label="Kirim">${icon('send', 'fill')}</button></form>`;
+    $('#say input').value = line; $('#say input').select();
+    return;
+  }
+  const [ic, label, aria] = { ready:['mic','Ketuk untuk bicara','Mulai bicara'], rec:['stop','Rangki mendengarkan','Selesai bicara'], think:['more_horiz','Rangki sedang berpikir','Rangki sedang berpikir'] }[S.mic];
+  $('#controls').innerHTML = `<div class="mic-row">${S.mic === 'ready' ? `<button class="round kid" data-do="log" aria-label="Lihat obrolan">${icon('chat_bubble')}</button>` : '<span></span>'}<button class="mic ${S.mic}" id="mic" data-do="mic" aria-label="${aria}" ${S.mic === 'think' ? 'disabled' : ''}>${icon(ic, 'fill')}</button>
+    ${S.mic === 'ready' ? `<button class="round kid" data-do="type" aria-label="Tulis cerita">${icon('keyboard')}</button>` : '<span></span>'}</div><p class="mic-label" role="status">${label}</p>`;
+  // shortcut: volume tiruan, ganti dengan level mikrofon asli saat fitur suara dibuat
+  if (S.mic === 'rec') ringTimer = setInterval(() => $('#mic').style.setProperty('--ring', 6 + Math.random() * 14 + 'px'), 140);
+}
+function answer(text) {
+  S.log.push(['a', text]);
+  $('#mine').innerHTML = '<p class="mine child"><span></span></p>'; $('#mine span').textContent = text;
+  $('.speech').classList.add('off');
+  // shortcut: daftar kata hanya untuk memicu simulasi, bukan deteksi bahaya sungguhan
+  const danger = /\b(dipukul\w*|ditendang\w*|disakiti\w*|menyakiti diri|dilecehkan)\b/i.test(text);
+  S.mic = 'think'; controls();
+  timer = setTimeout(() => {
+    if (danger) return go('bantuan');
+    S.turn++; S.mic = 'ready';
+    controls();
+    tell(SCRIPT[S.emo][S.turn * 2]);
+    ($('#say input') || $('#mic') || $('#controls .btn')).focus({ preventScroll:true });
+  }, 1800);
+}
+
+/* ---------- Navigasi dan aksi ---------- */
+const go = to => location.hash === '#' + to ? render() : location.hash = to;
+function render() {
+  let [name, id] = location.hash.slice(1).split('/');
+  if (!VIEWS[name]) name = 'buka';
+  if (['laporan','layanan','pengaturan'].includes(name)) { if (!S.parent) name = 'pin'; } else S.parent = false;
+  clearTimeout(timer); clearInterval(ringTimer); synth?.cancel(); closeSheet();
+  S.pin = ''; S.q = ''; S.log = [];
+  $('#phone').dataset.view = name;
+  if (name === 'emosi' || name === 'obrolan') S.done = false;
+  if (name === 'obrolan') { S.emo ||= 'sad'; S.turn = 0; S.mic = 'ready'; S.typing = false; }
+  $('#app').innerHTML = VIEWS[name](id);
+  if (name === 'obrolan') { controls(); tell(SCRIPT[S.emo][0]); }
+  if (name === 'pamit') speak('Terima kasih sudah cerita hari ini. Ceritakan ke Ayah atau Ibu, yuk.');
+  if (name === 'bantuan') speak($('[data-say]').dataset.say);
+  if (name === 'layanan' && $('#list')) drawList();
+  $('#app h1')?.focus({ preventScroll:true });
+}
+function openSheet(html) {
+  const d = $('#sheet'); d.innerHTML = html; opener = document.activeElement;
+  $('#app').inert = true; $('#shade').hidden = false; d.show(); d.querySelector('.btn').focus();
+}
+function closeSheet() { if (!$('#sheet').open) return; $('#sheet').close(); $('#shade').hidden = true; $('#app').inert = false; opener?.focus({ preventScroll:true }); }
+function toast(t) {
+  $('#toast span:nth-child(2)').textContent = t; $('#toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 4000);
+}
+const ACTS = {
+  mic() {
+    if (S.mic === 'ready') { synth?.cancel(); S.mic = 'rec'; controls(); $('#mic').focus(); }
+    else if (S.mic === 'rec') answer(SCRIPT[S.emo][S.turn * 2 + 1]);
+  },
+  log() {
+    openSheet(`<h2 class="hero-t" id="sheet-t">Obrolan kita</h2><p class="cap" style="margin:4px 0 0;font-size:14px">Hilang setelah sesi selesai.</p><div class="log" tabindex="0" aria-label="Riwayat obrolan"></div><button class="btn kid" data-do="close">Kembali ke Rangki</button>`);
+    $('.log').append(...S.log.map(([w, t]) => bubble(w, t))); $('.log').scrollTop = 1e6;
+  },
+  type() { S.typing = !S.typing; controls(); },
+  finish() { S.done = true; go('buka'); },
+  sapa() { openSheet(`<h2 class="hero-t" id="sheet-t">Ini hanya simulasi</h2><p>Di aplikasi jadi, tombol ini menghubungkan ke SAPA 129. Sekarang tidak ada panggilan yang dilakukan.</p><button class="btn kid" data-do="close">Tutup simulasi</button>`); },
+  'ask-delete'() { openSheet(`<div class="disc">${pic('06_goodbye', 104)}</div><h2 class="hero-t" id="sheet-t">Hapus semua ringkasan Alya?</h2><p>Semua ringkasan akan dihapus dan tidak bisa dikembalikan.</p><button class="btn danger" data-do="delete">Hapus ringkasan</button><button class="txt" data-do="close">Batal</button>`); },
+  delete() { S.deleted = true; render(); toast('Semua ringkasan sudah dihapus.'); },
+  close: closeSheet,
+  untoast() { $('#toast').hidden = true; },
+};
+function pressKey(k) {
+  $('#err').textContent = '';
+  S.pin = k === 'del' ? S.pin.slice(0, -1) : (S.pin + k).slice(0, 4);
+  const full = S.pin.length === 4;
+  document.querySelectorAll('#dots i').forEach((d, n) => d.classList.toggle('on', n < S.pin.length));
+  $('#dots').setAttribute('aria-label', `${S.pin.length} dari 4 angka terisi`);
+  if (!full) return;
+  // shortcut: PIN demo di sisi klien, ganti dengan login sungguhan di aplikasi jadi
+  if (S.pin === '1234') { S.parent = true; timer = setTimeout(() => go('laporan'), 180); return; }
+  S.pin = ''; $('#err').textContent = 'PIN salah. Coba lagi.';
+  document.querySelectorAll('#dots i').forEach(d => d.classList.remove('on'));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.scene) { S.parent = true; S.done = false; S.deleted = false; if (d.scene === 'buka' || d.scene === 'emosi') S.emo = null; go(d.scene); }
+  else if (d.go) go(d.go);
+  else if (d.say) speak(d.say);
+  else if (d.do) ACTS[d.do]();
+  else if (d.key) pressKey(d.key);
+  else if (d.emo) {
+    S.emo = d.emo; speak(EMO[d.emo].name);
+    document.querySelectorAll('.emo').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#next').disabled = false;
+  } else if (d.day) {
+    const on = b.getAttribute('aria-pressed') === 'true';
+    document.querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed', x === b && !on));
+    $('#mood').innerHTML = on ? mood() : mood(+d.day);
+  } else if (d.kind) {
+    S.kind = d.kind;
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawList();
+  }
+});
+document.addEventListener('submit', e => { e.preventDefault(); const t = $('#say input').value.trim(); if (t) answer(t); });
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; drawList(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#sheet').open) return closeSheet();
+  if (e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('.keys')) { if (/^\d$/.test(e.key)) pressKey(e.key); if (e.key === 'Backspace') pressKey('del'); }
+  if (e.key.toLowerCase() === 'h') $('#panel').hidden = !$('#panel').hidden;
+});
+$('#shade').addEventListener('click', closeSheet);
+$('#scenes').innerHTML = [['buka','1. Pembuka'],['emosi','2. Pilih emosi'],['obrolan','3. Obrolan'],['pamit','4. Akhir sesi'],['laporan','5. Laporan orang tua'],['layanan','6. Layanan'],['bantuan','7. Layar bantuan']]
+  .map(([k, t]) => `<button data-scene="${k}">${t}</button>`).join('');
+
+// Ponsel mengikuti tinggi jendela supaya rekaman layar tetap tajam
+function fit() { $('#phone').style.zoom = innerWidth > 480 ? Math.min((innerHeight - 40) / 868, 1.6) : 1; }
+addEventListener('resize', fit); fit();
+addEventListener('hashchange', render); render();
+</script>
+</body>
+</html>
